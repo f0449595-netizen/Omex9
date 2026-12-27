@@ -1,26 +1,592 @@
-<!DOCTYPE html>
+<<!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Omex App Store</title>
+<title>Omex — App Store</title>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-  body { background:#0f0f1e; color:#fff; font-family:sans-serif; padding:20px; }
-  h1 { text-align:center; color:#8b5cf6; }
-  .app { background:#1a1a2e; padding:15px; border-radius:10px; margin-bottom:10px; }
-  .app a { color:#ec4899; text-decoration:none; font-weight:bold; }
+  * { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif; }
+  body {
+    background:#070712;
+    color:#fff;
+    min-height:100vh;
+    overflow-x:hidden;
+  }
+
+  /* Background Animation */
+  .bg {
+    position:fixed; inset:0; z-index:-2;
+    background:
+      radial-gradient(circle at 15% 20%, rgba(139,92,246,0.35), transparent 40%),
+      radial-gradient(circle at 85% 75%, rgba(236,72,153,0.35), transparent 40%),
+      #070712;
+  }
+  .orb {
+    position:fixed; border-radius:50%; filter:blur(90px);
+    opacity:0.5; z-index:-1; animation:float 10s ease-in-out infinite;
+  }
+  .orb1 { width:300px; height:300px; background:#8b5cf6; top:-80px; left:-80px; }
+  .orb2 { width:300px; height:300px; background:#ec4899; bottom:-80px; right:-80px; animation-delay:-5s; }
+  @keyframes float {
+    0%,100% { transform:translate(0,0) scale(1); }
+    50% { transform:translate(40px,40px) scale(1.15); }
+  }
+
+  /* Header */
+  header {
+    text-align:center; padding:50px 20px 25px;
+    animation:fadeUp 0.8s ease;
+  }
+  .logo {
+    font-size:clamp(34px,7vw,58px);
+    font-weight:800;
+    background:linear-gradient(135deg,#8b5cf6,#ec4899,#8b5cf6);
+    background-size:200% auto;
+    -webkit-background-clip:text;
+    -webkit-text-fill-color:transparent;
+    animation:shine 3s linear infinite;
+    letter-spacing:1px;
+  }
+  @keyframes shine { to { background-position:200% center; } }
+  header p { color:#a0a0b8; margin-top:8px; font-size:15px; }
+
+  /* Search */
+  .search-wrap { max-width:500px; margin:25px auto 0; padding:0 20px; }
+  .search-wrap input {
+    width:100%; padding:14px 20px; border-radius:50px;
+    background:rgba(255,255,255,0.07);
+    border:1px solid rgba(139,92,246,0.35);
+    color:#fff; font-size:15px; outline:none;
+    transition:0.3s; backdrop-filter:blur(10px);
+  }
+  .search-wrap input:focus {
+    border-color:#8b5cf6;
+    box-shadow:0 0 25px rgba(139,92,246,0.4);
+  }
+
+  /* Grid */
+  .container { max-width:1150px; margin:auto; padding:30px 20px 40px; }
+  .apps-grid {
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(270px,1fr));
+    gap:22px;
+  }
+
+  /* App Card */
+  .app-card {
+    background:rgba(22,22,42,0.75);
+    backdrop-filter:blur(15px);
+    border:1px solid rgba(139,92,246,0.25);
+    border-radius:20px;
+    padding:22px;
+    display:flex; flex-direction:column;
+    transition:0.4s cubic-bezier(0.34,1.56,0.64,1);
+    opacity:0; transform:translateY(30px);
+    animation:reveal 0.5s ease forwards;
+    position:relative; overflow:hidden;
+  }
+  .app-card::before {
+    content:''; position:absolute; inset:0;
+    background:linear-gradient(135deg,rgba(139,92,246,0.15),transparent 60%);
+    opacity:0; transition:0.4s;
+  }
+  .app-card:hover {
+    transform:translateY(-8px);
+    border-color:#8b5cf6;
+    box-shadow:0 20px 50px rgba(139,92,246,0.45);
+  }
+  .app-card:hover::before { opacity:1; }
+  @keyframes reveal { to { opacity:1; transform:translateY(0); } }
+  @keyframes fadeUp {
+    from { opacity:0; transform:translateY(20px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+
+  .app-icon {
+    width:78px; height:78px; border-radius:18px;
+    object-fit:cover; margin-bottom:16px;
+    box-shadow:0 8px 25px rgba(0,0,0,0.5);
+    background:#1a1a2e; position:relative; z-index:1;
+  }
+  .app-name { font-size:19px; font-weight:700; margin-bottom:8px; position:relative; z-index:1; }
+  .app-desc {
+    color:#a8a8c0; font-size:14px; line-height:1.6;
+    margin-bottom:14px; flex-grow:1; position:relative; z-index:1;
+    white-space:pre-wrap;
+  }
+  .app-meta { font-size:12px; color:#777; margin-bottom:14px; position:relative; z-index:1; }
+  .download-btn {
+    display:block; text-align:center;
+    background:linear-gradient(135deg,#8b5cf6,#ec4899);
+    color:#fff; text-decoration:none;
+    padding:13px; border-radius:12px;
+    font-weight:600; font-size:15px;
+    transition:0.3s; position:relative; z-index:1;
+    box-shadow:0 8px 20px rgba(139,92,246,0.35);
+  }
+  .download-btn:active { transform:scale(0.97); }
+
+  .loading, .empty {
+    grid-column:1/-1; text-align:center; padding:60px 20px; color:#888;
+  }
+  .spinner {
+    width:46px; height:46px; margin:0 auto 15px;
+    border:4px solid rgba(139,92,246,0.25);
+    border-top-color:#8b5cf6; border-radius:50%;
+    animation:spin 0.9s linear infinite;
+  }
+  @keyframes spin { to { transform:rotate(360deg); } }
+
+  footer {
+    text-align:center; padding:35px 20px;
+    color:#666; font-size:14px;
+    border-top:1px solid rgba(139,92,246,0.15);
+  }
+  footer b { color:#8b5cf6; }
+  .admin-trigger {
+    display:inline-block; margin-top:12px; padding:6px 14px;
+    background:rgba(139,92,246,0.15); border:1px solid rgba(139,92,246,0.3);
+    border-radius:20px; color:#a78bfa; font-size:12px; cursor:pointer;
+    text-decoration:none;
+  }
+
+  /* ===== ADMIN MODAL ===== */
+  .modal-overlay {
+    display:none; position:fixed; inset:0;
+    background:rgba(0,0,0,0.85); backdrop-filter:blur(8px);
+    z-index:1000; overflow-y:auto; padding:20px;
+  }
+  .modal-overlay.show { display:block; animation:fadeIn 0.3s; }
+  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+
+  .admin-box {
+    max-width:600px; margin:40px auto;
+    background:#12122a;
+    border:1px solid rgba(139,92,246,0.4);
+    border-radius:20px; padding:25px;
+    box-shadow:0 25px 70px rgba(139,92,246,0.3);
+    animation:slideUp 0.4s ease;
+  }
+  @keyframes slideUp {
+    from { opacity:0; transform:translateY(40px); }
+    to { opacity:1; transform:translateY(0); }
+  }
+
+  .admin-box h2 {
+    text-align:center; font-size:24px; margin-bottom:20px;
+    background:linear-gradient(135deg,#8b5cf6,#ec4899);
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
+  }
+
+  .close-modal {
+    float:right; background:rgba(239,68,68,0.2); color:#ef4444;
+    border:none; width:34px; height:34px; border-radius:50%;
+    font-size:18px; cursor:pointer; font-weight:bold;
+  }
+
+  .admin-box input, .admin-box textarea {
+    width:100%; padding:13px; margin-bottom:12px;
+    border-radius:10px; border:1px solid rgba(139,92,246,0.3);
+    background:rgba(10,10,26,0.8); color:#fff; font-size:15px;
+    font-family:inherit; transition:0.3s;
+  }
+  .admin-box input:focus, .admin-box textarea:focus {
+    outline:none; border-color:#8b5cf6;
+    box-shadow:0 0 18px rgba(139,92,246,0.4);
+  }
+  .admin-box textarea { min-height:70px; resize:vertical; }
+
+  .admin-box label { display:block; font-size:13px; color:#aaa; margin-bottom:6px; }
+  .admin-box button.primary {
+    width:100%; padding:14px; border:none; border-radius:10px;
+    background:linear-gradient(135deg,#8b5cf6,#ec4899);
+    color:#fff; font-weight:700; font-size:16px;
+    cursor:pointer; transition:0.3s; font-family:inherit;
+  }
+  .admin-box button.primary:active { transform:scale(0.98); }
+  .admin-box button.primary:disabled { opacity:0.55; cursor:not-allowed; }
+  .btn-red { background:linear-gradient(135deg,#ef4444,#dc2626) !important; }
+  .btn-green { background:linear-gradient(135deg,#10b981,#059669) !important; }
+
+  .progress {
+    height:8px; background:rgba(139,92,246,0.2);
+    border-radius:10px; overflow:hidden; margin:12px 0;
+    display:none;
+  }
+  .progress.show { display:block; }
+  .progress-bar {
+    height:100%; width:0%;
+    background:linear-gradient(135deg,#8b5cf6,#ec4899);
+    transition:0.2s;
+  }
+  .status { font-size:14px; color:#a78bfa; text-align:center; margin-bottom:8px; min-height:20px; }
+
+  .app-list { display:flex; flex-direction:column; gap:10px; margin-top:10px; }
+  .app-row {
+    display:flex; align-items:center; gap:12px;
+    background:rgba(10,10,26,0.65);
+    padding:12px; border-radius:12px;
+    border:1px solid rgba(139,92,246,0.2);
+  }
+  .app-row img {
+    width:48px; height:48px; border-radius:10px; object-fit:cover;
+    background:#1a1a2e;
+  }
+  .app-row .info { flex:1; min-width:0; }
+  .app-row .info b { display:block; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+  .app-row .info small { color:#888; font-size:12px; }
+  .app-row .del {
+    width:38px; height:38px; padding:0; margin:0;
+    border-radius:10px; background:rgba(239,68,68,0.9);
+    color:#fff; font-size:16px; border:none; cursor:pointer; flex-shrink:0;
+  }
+
+  .hidden { display:none; }
+  .note { font-size:12px; color:#888; margin-top:6px; text-align:center; }
 </style>
 </head>
 <body>
 
-<h1>📱 Omex App Store</h1>
-<p style="text-align:center; color:#aaa;">আমার সব অ্যাপ এখানে</p>
+<div class="bg"></div>
+<div class="orb orb1"></div>
+<div class="orb orb2"></div>
 
-<div class="app">
-  <h3>আমার প্রথম অ্যাপ</h3>
-  <p>অ্যাপের বিবরণ এখানে লিখুন</p>
-  <a href="#" download>⬇️ ডাউনলোড করুন</a>
+<header>
+  <div class="logo">📱 Omex App Store</div>
+  <p>নিচের যেকোনো অ্যাপে ট্যাপ করে সরাসরি ডাউনলোড করুন</p>
+  <div class="search-wrap">
+    <input type="text" id="searchInput" placeholder="🔍 অ্যাপ খুঁজুন...">
+  </div>
+</header>
+
+<div class="container">
+  <div class="apps-grid" id="appsGrid">
+    <div class="loading">
+      <div class="spinner"></div>
+      <p>অ্যাপ লোড হচ্ছে...</p>
+    </div>
+  </div>
 </div>
+
+<footer>
+  © 2025 <b>Omex</b> — All Rights Reserved
+  <br>
+  <a class="admin-trigger" onclick="openAdmin()">🔐 Admin Panel</a>
+</footer>
+
+<!-- ===== ADMIN MODAL ===== -->
+<div class="modal-overlay" id="adminModal">
+  <div class="admin-box">
+    <button class="close-modal" onclick="closeAdmin()">×</button>
+
+    <!-- Login -->
+    <div id="loginBox">
+      <h2>🔐 Admin Login</h2>
+      <input type="password" id="pass" placeholder="পাসওয়ার্ড দিন">
+      <button class="primary" onclick="doLogin()">লগইন করুন</button>
+      <p class="note">ডিফল্ট পাসওয়ার্ড: <b style="color:#8b5cf6;">omex123</b></p>
+    </div>
+
+    <!-- Panel -->
+    <div id="panel" class="hidden">
+      <h2>⚙️ Omex Admin</h2>
+
+      <div style="display:flex; gap:10px; margin-bottom:18px;">
+        <button class="primary btn-red" onclick="logout()">লগআউট</button>
+      </div>
+
+      <h2 style="font-size:17px; margin-bottom:14px;">📤 নতুন অ্যাপ আপলোড</h2>
+
+      <label>অ্যাপের নাম *</label>
+      <input id="appName" placeholder="যেমন: Omex Game">
+
+      <label>অ্যাপের বিবরণ</label>
+      <textarea id="appDesc" placeholder="অ্যাপটি সম্পর্কে সংক্ষেপে লিখুন..."></textarea>
+
+      <label>অ্যাপ আইকন (ঐচ্ছিক)</label>
+      <input type="file" id="appIcon" accept="image/*">
+
+      <label>APK ফাইল *</label>
+      <input type="file" id="appFile" accept=".apk,.zip,.xapk,application/vnd.android.package-archive">
+
+      <button class="primary" id="uploadBtn" onclick="uploadApp()">🚀 আপলোড করুন</button>
+
+      <div class="progress" id="progress"><div class="progress-bar" id="progressBar"></div></div>
+      <div class="status" id="status"></div>
+
+      <h2 style="font-size:17px; margin-top:20px; margin-bottom:10px;">📋 আপলোড করা অ্যাপসমূহ</h2>
+      <div class="app-list" id="appList">লোড হচ্ছে...</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  const SUPABASE_URL = 'https://axympadcmkqseyijdgan.supabase.co';
+  const SUPABASE_KEY = 'sb_publishable_iq6kGHTQokwUAVjOvtpO3A_SuRXr5ZY';
+  const BUCKET = 'app';
+  const PASSWORD = 'omex123';
+
+  const HEADERS = {
+    'apikey': SUPABASE_KEY,
+    'Authorization': 'Bearer ' + SUPABASE_KEY
+  };
+
+  let allApps = [];
+  let appsMeta = [];
+
+  function publicUrl(path) {
+    return `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${path.split('/').map(encodeURIComponent).join('/')}`;
+  }
+
+  // ===== LOAD APPS FOR MAIN SITE =====
+  async function loadApps() {
+    const grid = document.getElementById('appsGrid');
+    try {
+      const res = await fetch(publicUrl('metadata.json') + '?t=' + Date.now());
+      if (res.ok) {
+        const meta = await res.json();
+        allApps = Array.isArray(meta) ? meta : [];
+        appsMeta = [...allApps];
+      } else {
+        allApps = [];
+      }
+      renderApps(allApps);
+    } catch (err) {
+      console.error(err);
+      grid.innerHTML = '<div class="empty">⚠️ অ্যাপ লোড করতে সমস্যা হয়েছে। ইন্টারনেট চেক করুন।</div>';
+    }
+  }
+
+  function renderApps(apps) {
+    const grid = document.getElementById('appsGrid');
+    grid.innerHTML = '';
+
+    if (!apps || apps.length === 0) {
+      grid.innerHTML = '<div class="empty">✨ এখনো কোনো অ্যাপ যোগ করা হয়নি। শীঘ্রই আসছে!</div>';
+      return;
+    }
+
+    apps.forEach((a, i) => {
+      const card = document.createElement('div');
+      card.className = 'app-card';
+      card.style.animationDelay = (i * 0.08) + 's';
+
+      const sizeMB = a.size ? (a.size / (1024 * 1024)).toFixed(1) + ' MB' : '';
+      const dateStr = a.date ? new Date(a.date).toLocaleDateString('bn-BD') : '';
+      const icon = a.iconUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(a.name || 'App')}&background=8b5cf6&color=fff&size=120&bold=true`;
+
+      card.innerHTML = `
+        <img class="app-icon" src="${icon}" alt="${a.name}" onerror="this.src='https://ui-avatars.com/api/?name=App&background=8b5cf6&color=fff'">
+        <div class="app-name">${a.name || 'Untitled App'}</div>
+        <div class="app-desc">${a.desc || 'কোনো বিবরণ যোগ করা হয়নি।'}</div>
+        <div class="app-meta">${sizeMB} ${dateStr ? '• ' + dateStr : ''}</div>
+        <a class="download-btn" href="${a.fileUrl}" download="${a.name || 'app'}.apk">
+          ⬇️ ডাউনলোড করুন
+        </a>
+      `;
+      grid.appendChild(card);
+    });
+  }
+
+  document.getElementById('searchInput').addEventListener('input', (e) => {
+    const q = e.target.value.toLowerCase().trim();
+    if (!q) return renderApps(allApps);
+    renderApps(allApps.filter(a =>
+      (a.name || '').toLowerCase().includes(q) ||
+      (a.desc || '').toLowerCase().includes(q)
+    ));
+  });
+
+  // ===== ADMIN =====
+  function openAdmin() {
+    document.getElementById('adminModal').classList.add('show');
+    if (sessionStorage.getItem('omexAuth')) {
+      showPanel();
+    } else {
+      document.getElementById('loginBox').classList.remove('hidden');
+      document.getElementById('panel').classList.add('hidden');
+    }
+  }
+
+  function closeAdmin() {
+    document.getElementById('adminModal').classList.remove('show');
+  }
+
+  function doLogin() {
+    if (document.getElementById('pass').value === PASSWORD) {
+      sessionStorage.setItem('omexAuth', '1');
+      showPanel();
+    } else {
+      alert('❌ ভুল পাসওয়ার্ড!');
+    }
+  }
+
+  function logout() {
+    sessionStorage.removeItem('omexAuth');
+    document.getElementById('pass').value = '';
+    document.getElementById('loginBox').classList.remove('hidden');
+    document.getElementById('panel').classList.add('hidden');
+  }
+
+  function showPanel() {
+    document.getElementById('loginBox').classList.add('hidden');
+    document.getElementById('panel').classList.remove('hidden');
+    renderList();
+  }
+
+  function uploadFileWithProgress(path, file, onProgress) {
+    return new Promise((resolve, reject) => {
+      const xhr = new XMLHttpRequest();
+      const url = `${SUPABASE_URL}/storage/v1/object/${BUCKET}/${path.split('/').map(encodeURIComponent).join('/')}`;
+      xhr.open('POST', url);
+      xhr.setRequestHeader('apikey', SUPABASE_KEY);
+      xhr.setRequestHeader('Authorization', 'Bearer ' + SUPABASE_KEY);
+      xhr.setRequestHeader('x-upsert', 'true');
+      xhr.setRequestHeader('Content-Type', file.type || 'application/octet-stream');
+
+      xhr.upload.onprogress = (e) => {
+        if (e.lengthComputable && onProgress) onProgress((e.loaded / e.total) * 100);
+      };
+      xhr.onload = () => {
+        if (xhr.status >= 200 && xhr.status < 300) resolve(publicUrl(path));
+        else reject(new Error(`আপলোড ব্যর্থ (${xhr.status})`));
+      };
+      xhr.onerror = () => reject(new Error('নেটওয়ার্ক সমস্যা'));
+      xhr.send(file);
+    });
+  }
+
+  async function saveMeta() {
+    const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/metadata.json`, {
+      method: 'POST',
+      headers: { ...HEADERS, 'Content-Type': 'application/json', 'x-upsert': 'true' },
+      body: JSON.stringify(appsMeta)
+    });
+    if (!res.ok) throw new Error('তালিকা সেভ হয়নি (' + res.status + ')');
+  }
+
+  async function uploadApp() {
+    const name = document.getElementById('appName').value.trim();
+    const desc = document.getElementById('appDesc').value.trim();
+    const file = document.getElementById('appFile').files[0];
+    const iconFile = document.getElementById('appIcon').files[0];
+
+    if (!name) return alert('অ্যাপের নাম লিখুন');
+    if (!file) return alert('APK ফাইল সিলেক্ট করুন');
+
+    const btn = document.getElementById('uploadBtn');
+    const progress = document.getElementById('progress');
+    const bar = document.getElementById('progressBar');
+    const status = document.getElementById('status');
+
+    btn.disabled = true;
+    btn.textContent = '⏳ আপলোড হচ্ছে...';
+    progress.classList.add('show');
+    status.textContent = '';
+
+    try {
+      let iconUrl = '', iconPath = '';
+      if (iconFile) {
+        status.textContent = '🎨 আইকন আপলোড হচ্ছে...';
+        const ext = iconFile.name.split('.').pop() || 'png';
+        iconPath = `icon_${Date.now()}.${ext}`;
+        iconUrl = await uploadFileWithProgress(iconPath, iconFile, p => bar.style.width = (p * 0.2) + '%');
+      }
+
+      status.textContent = '📦 APK আপলোড হচ্ছে...';
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const filePath = `${Date.now()}_${safeName}`;
+      const fileUrl = await uploadFileWithProgress(filePath, file, p => {
+        bar.style.width = (20 + p * 0.75) + '%';
+        status.textContent = `📦 আপলোড হচ্ছে... ${p.toFixed(0)}%`;
+      });
+
+      status.textContent = '💾 তালিকায় যোগ হচ্ছে...';
+      bar.style.width = '98%';
+
+      const newApp = {
+        id: Date.now().toString(),
+        name, desc, iconUrl, iconPath, fileUrl, filePath,
+        size: file.size,
+        date: new Date().toISOString()
+      };
+
+      appsMeta.unshift(newApp);
+      await saveMeta();
+      allApps = [...appsMeta];
+
+      bar.style.width = '100%';
+      status.textContent = '✅ সফলভাবে আপলোড হয়েছে! মেইন সাইটে চলে গেছে।';
+
+      document.getElementById('appName').value = '';
+      document.getElementById('appDesc').value = '';
+      document.getElementById('appFile').value = '';
+      document.getElementById('appIcon').value = '';
+
+      renderApps(allApps);
+      renderList();
+
+      setTimeout(() => {
+        progress.classList.remove('show');
+        bar.style.width = '0%';
+        status.textContent = '';
+      }, 3000);
+
+    } catch (err) {
+      console.error(err);
+      status.textContent = '❌ সমস্যা: ' + err.message;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '🚀 আপলোড করুন';
+    }
+  }
+
+  function renderList() {
+    const list = document.getElementById('appList');
+    list.innerHTML = '';
+    if (appsMeta.length === 0) {
+      list.innerHTML = '<p style="color:#888;text-align:center;padding:15px;">এখনো কোনো অ্যাপ আপলোড করা হয়নি।</p>';
+      return;
+    }
+    appsMeta.forEach((a, idx) => {
+      const sizeMB = a.size ? (a.size / (1024 * 1024)).toFixed(1) + ' MB' : '';
+      const row = document.createElement('div');
+      row.className = 'app-row';
+      const icon = a.iconUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(a.name || 'App')}&background=8b5cf6&color=fff&size=80&bold=true`;
+      row.innerHTML = `
+        <img src="${icon}" alt="">
+        <div class="info"><b>${a.name}</b><small>${sizeMB}</small></div>
+        <button class="del" onclick="deleteApp(${idx})">🗑️</button>
+      `;
+      list.appendChild(row);
+    });
+  }
+
+  async function deleteApp(index) {
+    const a = appsMeta[index];
+    if (!confirm(`"${a.name}" মুছে ফেলবেন?`)) return;
+    try {
+      const paths = [a.filePath, a.iconPath].filter(Boolean);
+      for (const p of paths) {
+        await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${p.split('/').map(encodeURIComponent).join('/')}`, {
+          method: 'DELETE',
+          headers: HEADERS
+        });
+      }
+      appsMeta.splice(index, 1);
+      await saveMeta();
+      allApps = [...appsMeta];
+      renderApps(allApps);
+      renderList();
+    } catch (err) {
+      alert('মুছতে সমস্যা: ' + err.message);
+    }
+  }
+
+  // ===== INIT =====
+  loadApps();
+</script>
 
 </body>
 </html>
