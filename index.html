@@ -1,260 +1,199 @@
-<<!DOCTYPE html>
+<!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Omex — App Store</title>
-<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&display=swap" rel="stylesheet">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600;800&family=Hind+Siliguri:wght@400;600;700&family=Noto+Sans+Bengali:wght@400;600;800&family=Tiro+Bangla&display=swap" rel="stylesheet">
 <style>
-  * { margin:0; padding:0; box-sizing:border-box; font-family:'Poppins',sans-serif; }
-  body {
-    background:#070712;
-    color:#fff;
-    min-height:100vh;
-    overflow-x:hidden;
+  * { margin:0; padding:0; box-sizing:border-box; font-family:var(--font); }
+  
+  :root {
+    --font: 'Poppins', sans-serif;
+    --c1: #8b5cf6;
+    --c2: #ec4899;
+    --bg: #070712;
+    --card: rgba(22,22,42,0.75);
+    --border: rgba(139,92,246,0.25);
   }
 
-  /* Background Animation */
+  /* থিম ভ্যারিয়েন্ট */
+  body.theme-purple { --c1:#8b5cf6; --c2:#ec4899; --bg:#070712; --card:rgba(22,22,42,0.75); --border:rgba(139,92,246,0.25); }
+  body.theme-blue   { --c1:#3b82f6; --c2:#06b6d4; --bg:#05101f; --card:rgba(15,25,45,0.75); --border:rgba(59,130,246,0.25); }
+  body.theme-orange { --c1:#f97316; --c2:#eab308; --bg:#120a05; --card:rgba(30,20,10,0.75); --border:rgba(249,115,22,0.25); }
+  body.theme-green  { --c1:#10b981; --c2:#84cc16; --bg:#04120c; --card:rgba(10,30,20,0.75); --border:rgba(16,185,129,0.25); }
+
+  body { background:var(--bg); color:#fff; min-height:100vh; overflow-x:hidden; transition:0.4s; }
+
   .bg {
     position:fixed; inset:0; z-index:-2;
     background:
-      radial-gradient(circle at 15% 20%, rgba(139,92,246,0.35), transparent 40%),
-      radial-gradient(circle at 85% 75%, rgba(236,72,153,0.35), transparent 40%),
-      #070712;
+      radial-gradient(circle at 15% 20%, color-mix(in srgb, var(--c1) 35%, transparent), transparent 40%),
+      radial-gradient(circle at 85% 75%, color-mix(in srgb, var(--c2) 35%, transparent), transparent 40%),
+      var(--bg);
   }
-  .orb {
-    position:fixed; border-radius:50%; filter:blur(90px);
-    opacity:0.5; z-index:-1; animation:float 10s ease-in-out infinite;
-  }
-  .orb1 { width:300px; height:300px; background:#8b5cf6; top:-80px; left:-80px; }
-  .orb2 { width:300px; height:300px; background:#ec4899; bottom:-80px; right:-80px; animation-delay:-5s; }
-  @keyframes float {
-    0%,100% { transform:translate(0,0) scale(1); }
-    50% { transform:translate(40px,40px) scale(1.15); }
+  .orb { position:fixed; border-radius:50%; filter:blur(90px); opacity:0.5; z-index:-1; animation:float 10s ease-in-out infinite; }
+  .orb1 { width:300px; height:300px; background:var(--c1); top:-80px; left:-80px; }
+  .orb2 { width:300px; height:300px; background:var(--c2); bottom:-80px; right:-80px; animation-delay:-5s; }
+  @keyframes float { 0%,100%{transform:translate(0,0) scale(1);} 50%{transform:translate(40px,40px) scale(1.15);} }
+
+  /* নোটিশ */
+  .notice {
+    background:linear-gradient(90deg,var(--c1),var(--c2));
+    color:#fff; text-align:center; padding:10px 15px; font-size:14px; font-weight:600;
+    position:relative;
   }
 
-  /* Header */
-  header {
-    text-align:center; padding:50px 20px 25px;
-    animation:fadeUp 0.8s ease;
-  }
+  header { text-align:center; padding:50px 20px 25px; animation:fadeUp 0.8s ease; }
   .logo {
-    font-size:clamp(34px,7vw,58px);
-    font-weight:800;
-    background:linear-gradient(135deg,#8b5cf6,#ec4899,#8b5cf6);
+    font-size:clamp(32px,7vw,56px); font-weight:800;
+    background:linear-gradient(135deg,var(--c1),var(--c2),var(--c1));
     background-size:200% auto;
-    -webkit-background-clip:text;
-    -webkit-text-fill-color:transparent;
+    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
     animation:shine 3s linear infinite;
-    letter-spacing:1px;
   }
   @keyframes shine { to { background-position:200% center; } }
   header p { color:#a0a0b8; margin-top:8px; font-size:15px; }
 
-  /* Search */
   .search-wrap { max-width:500px; margin:25px auto 0; padding:0 20px; }
   .search-wrap input {
     width:100%; padding:14px 20px; border-radius:50px;
-    background:rgba(255,255,255,0.07);
-    border:1px solid rgba(139,92,246,0.35);
-    color:#fff; font-size:15px; outline:none;
-    transition:0.3s; backdrop-filter:blur(10px);
+    background:rgba(255,255,255,0.07); border:1px solid var(--border);
+    color:#fff; font-size:15px; outline:none; transition:0.3s;
+    backdrop-filter:blur(10px);
   }
-  .search-wrap input:focus {
-    border-color:#8b5cf6;
-    box-shadow:0 0 25px rgba(139,92,246,0.4);
-  }
+  .search-wrap input:focus { border-color:var(--c1); box-shadow:0 0 25px color-mix(in srgb, var(--c1) 40%, transparent); }
 
-  /* Grid */
   .container { max-width:1150px; margin:auto; padding:30px 20px 40px; }
-  .apps-grid {
-    display:grid;
-    grid-template-columns:repeat(auto-fill,minmax(270px,1fr));
-    gap:22px;
-  }
+  .apps-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:22px; }
 
-  /* App Card */
   .app-card {
-    background:rgba(22,22,42,0.75);
-    backdrop-filter:blur(15px);
-    border:1px solid rgba(139,92,246,0.25);
-    border-radius:20px;
-    padding:22px;
+    background:var(--card); backdrop-filter:blur(15px);
+    border:1px solid var(--border); border-radius:20px; padding:22px;
     display:flex; flex-direction:column;
     transition:0.4s cubic-bezier(0.34,1.56,0.64,1);
     opacity:0; transform:translateY(30px);
     animation:reveal 0.5s ease forwards;
     position:relative; overflow:hidden;
   }
-  .app-card::before {
-    content:''; position:absolute; inset:0;
-    background:linear-gradient(135deg,rgba(139,92,246,0.15),transparent 60%);
-    opacity:0; transition:0.4s;
-  }
-  .app-card:hover {
-    transform:translateY(-8px);
-    border-color:#8b5cf6;
-    box-shadow:0 20px 50px rgba(139,92,246,0.45);
-  }
-  .app-card:hover::before { opacity:1; }
+  .app-card:hover { transform:translateY(-8px); border-color:var(--c1); box-shadow:0 20px 50px color-mix(in srgb, var(--c1) 45%, transparent); }
   @keyframes reveal { to { opacity:1; transform:translateY(0); } }
-  @keyframes fadeUp {
-    from { opacity:0; transform:translateY(20px); }
-    to { opacity:1; transform:translateY(0); }
-  }
+  @keyframes fadeUp { from{opacity:0;transform:translateY(20px);} to{opacity:1;transform:translateY(0);} }
 
-  .app-icon {
-    width:78px; height:78px; border-radius:18px;
-    object-fit:cover; margin-bottom:16px;
-    box-shadow:0 8px 25px rgba(0,0,0,0.5);
-    background:#1a1a2e; position:relative; z-index:1;
-  }
-  .app-name { font-size:19px; font-weight:700; margin-bottom:8px; position:relative; z-index:1; }
-  .app-desc {
-    color:#a8a8c0; font-size:14px; line-height:1.6;
-    margin-bottom:14px; flex-grow:1; position:relative; z-index:1;
-    white-space:pre-wrap;
-  }
-  .app-meta { font-size:12px; color:#777; margin-bottom:14px; position:relative; z-index:1; }
+  .app-icon { width:78px; height:78px; border-radius:18px; object-fit:cover; margin-bottom:16px; box-shadow:0 8px 25px rgba(0,0,0,0.5); background:#1a1a2e; }
+  .app-name { font-size:19px; font-weight:700; margin-bottom:8px; }
+  .app-desc { color:#a8a8c0; font-size:14px; line-height:1.6; margin-bottom:14px; flex-grow:1; white-space:pre-wrap; }
+  .app-meta { font-size:12px; color:#777; margin-bottom:14px; }
   .download-btn {
     display:block; text-align:center;
-    background:linear-gradient(135deg,#8b5cf6,#ec4899);
-    color:#fff; text-decoration:none;
-    padding:13px; border-radius:12px;
-    font-weight:600; font-size:15px;
-    transition:0.3s; position:relative; z-index:1;
-    box-shadow:0 8px 20px rgba(139,92,246,0.35);
+    background:linear-gradient(135deg,var(--c1),var(--c2));
+    color:#fff; text-decoration:none; padding:13px; border-radius:12px;
+    font-weight:600; font-size:15px; transition:0.3s;
+    box-shadow:0 8px 20px color-mix(in srgb, var(--c1) 35%, transparent);
   }
   .download-btn:active { transform:scale(0.97); }
 
-  .loading, .empty {
-    grid-column:1/-1; text-align:center; padding:60px 20px; color:#888;
-  }
-  .spinner {
-    width:46px; height:46px; margin:0 auto 15px;
-    border:4px solid rgba(139,92,246,0.25);
-    border-top-color:#8b5cf6; border-radius:50%;
-    animation:spin 0.9s linear infinite;
-  }
+  .loading, .empty { grid-column:1/-1; text-align:center; padding:60px 20px; color:#888; }
+  .spinner { width:46px; height:46px; margin:0 auto 15px; border:4px solid var(--border); border-top-color:var(--c1); border-radius:50%; animation:spin 0.9s linear infinite; }
   @keyframes spin { to { transform:rotate(360deg); } }
 
-  footer {
-    text-align:center; padding:35px 20px;
-    color:#666; font-size:14px;
-    border-top:1px solid rgba(139,92,246,0.15);
-  }
-  footer b { color:#8b5cf6; }
+  footer { text-align:center; padding:35px 20px; color:#666; font-size:14px; border-top:1px solid var(--border); }
+  footer b { color:var(--c1); }
   .admin-trigger {
     display:inline-block; margin-top:12px; padding:6px 14px;
-    background:rgba(139,92,246,0.15); border:1px solid rgba(139,92,246,0.3);
-    border-radius:20px; color:#a78bfa; font-size:12px; cursor:pointer;
-    text-decoration:none;
+    background:color-mix(in srgb, var(--c1) 15%, transparent);
+    border:1px solid color-mix(in srgb, var(--c1) 30%, transparent);
+    border-radius:20px; color:var(--c1); font-size:12px; cursor:pointer; text-decoration:none;
   }
 
-  /* ===== ADMIN MODAL ===== */
-  .modal-overlay {
-    display:none; position:fixed; inset:0;
-    background:rgba(0,0,0,0.85); backdrop-filter:blur(8px);
-    z-index:1000; overflow-y:auto; padding:20px;
-  }
+  /* Modal */
+  .modal-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); backdrop-filter:blur(8px); z-index:1000; overflow-y:auto; padding:20px; }
   .modal-overlay.show { display:block; animation:fadeIn 0.3s; }
-  @keyframes fadeIn { from { opacity:0; } to { opacity:1; } }
+  @keyframes fadeIn { from{opacity:0;} to{opacity:1;} }
 
   .admin-box {
-    max-width:600px; margin:40px auto;
-    background:#12122a;
-    border:1px solid rgba(139,92,246,0.4);
+    max-width:600px; margin:40px auto; background:var(--card); backdrop-filter:blur(20px);
+    border:1px solid color-mix(in srgb, var(--c1) 40%, transparent);
     border-radius:20px; padding:25px;
-    box-shadow:0 25px 70px rgba(139,92,246,0.3);
+    box-shadow:0 25px 70px color-mix(in srgb, var(--c1) 30%, transparent);
     animation:slideUp 0.4s ease;
   }
-  @keyframes slideUp {
-    from { opacity:0; transform:translateY(40px); }
-    to { opacity:1; transform:translateY(0); }
-  }
+  @keyframes slideUp { from{opacity:0;transform:translateY(40px);} to{opacity:1;transform:translateY(0);} }
 
-  .admin-box h2 {
-    text-align:center; font-size:24px; margin-bottom:20px;
-    background:linear-gradient(135deg,#8b5cf6,#ec4899);
-    -webkit-background-clip:text; -webkit-text-fill-color:transparent;
-  }
+  .admin-box h2 { text-align:center; font-size:22px; margin-bottom:20px; background:linear-gradient(135deg,var(--c1),var(--c2)); -webkit-background-clip:text; -webkit-text-fill-color:transparent; }
+  .close-modal { float:right; background:rgba(239,68,68,0.2); color:#ef4444; border:none; width:34px; height:34px; border-radius:50%; font-size:18px; cursor:pointer; font-weight:bold; }
 
-  .close-modal {
-    float:right; background:rgba(239,68,68,0.2); color:#ef4444;
-    border:none; width:34px; height:34px; border-radius:50%;
-    font-size:18px; cursor:pointer; font-weight:bold;
-  }
-
-  .admin-box input, .admin-box textarea {
+  .admin-box input, .admin-box textarea, .admin-box select {
     width:100%; padding:13px; margin-bottom:12px;
-    border-radius:10px; border:1px solid rgba(139,92,246,0.3);
+    border-radius:10px; border:1px solid var(--border);
     background:rgba(10,10,26,0.8); color:#fff; font-size:15px;
     font-family:inherit; transition:0.3s;
   }
-  .admin-box input:focus, .admin-box textarea:focus {
-    outline:none; border-color:#8b5cf6;
-    box-shadow:0 0 18px rgba(139,92,246,0.4);
-  }
+  .admin-box input:focus, .admin-box textarea:focus, .admin-box select:focus { outline:none; border-color:var(--c1); box-shadow:0 0 18px color-mix(in srgb, var(--c1) 40%, transparent); }
   .admin-box textarea { min-height:70px; resize:vertical; }
-
   .admin-box label { display:block; font-size:13px; color:#aaa; margin-bottom:6px; }
   .admin-box button.primary {
     width:100%; padding:14px; border:none; border-radius:10px;
-    background:linear-gradient(135deg,#8b5cf6,#ec4899);
-    color:#fff; font-weight:700; font-size:16px;
-    cursor:pointer; transition:0.3s; font-family:inherit;
+    background:linear-gradient(135deg,var(--c1),var(--c2));
+    color:#fff; font-weight:700; font-size:16px; cursor:pointer; transition:0.3s; font-family:inherit;
   }
   .admin-box button.primary:active { transform:scale(0.98); }
   .admin-box button.primary:disabled { opacity:0.55; cursor:not-allowed; }
-  .btn-red { background:linear-gradient(135deg,#ef4444,#dc2626) !important; }
-  .btn-green { background:linear-gradient(135deg,#10b981,#059669) !important; }
 
-  .progress {
-    height:8px; background:rgba(139,92,246,0.2);
-    border-radius:10px; overflow:hidden; margin:12px 0;
-    display:none;
+  .tabs { display:flex; gap:8px; margin-bottom:20px; overflow-x:auto; padding-bottom:5px; }
+  .tabs button {
+    flex:1; min-width:80px; padding:10px 6px; border-radius:10px;
+    background:rgba(255,255,255,0.05); border:1px solid var(--border);
+    color:#ccc; font-size:12px; cursor:pointer; font-family:inherit;
+    transition:0.3s;
   }
+  .tabs button.active { background:linear-gradient(135deg,var(--c1),var(--c2)); color:#fff; border-color:transparent; font-weight:600; }
+  .tab-content { display:none; }
+  .tab-content.active { display:block; animation:fadeIn 0.3s; }
+
+  .progress { height:8px; background:var(--border); border-radius:10px; overflow:hidden; margin:12px 0; display:none; }
   .progress.show { display:block; }
-  .progress-bar {
-    height:100%; width:0%;
-    background:linear-gradient(135deg,#8b5cf6,#ec4899);
-    transition:0.2s;
-  }
-  .status { font-size:14px; color:#a78bfa; text-align:center; margin-bottom:8px; min-height:20px; }
+  .progress-bar { height:100%; width:0%; background:linear-gradient(135deg,var(--c1),var(--c2)); transition:0.2s; }
+  .status { font-size:14px; color:var(--c1); text-align:center; margin-bottom:8px; min-height:20px; }
 
   .app-list { display:flex; flex-direction:column; gap:10px; margin-top:10px; }
-  .app-row {
-    display:flex; align-items:center; gap:12px;
-    background:rgba(10,10,26,0.65);
-    padding:12px; border-radius:12px;
-    border:1px solid rgba(139,92,246,0.2);
-  }
-  .app-row img {
-    width:48px; height:48px; border-radius:10px; object-fit:cover;
-    background:#1a1a2e;
-  }
+  .app-row { display:flex; align-items:center; gap:12px; background:rgba(10,10,26,0.65); padding:12px; border-radius:12px; border:1px solid var(--border); }
+  .app-row img { width:48px; height:48px; border-radius:10px; object-fit:cover; background:#1a1a2e; }
   .app-row .info { flex:1; min-width:0; }
   .app-row .info b { display:block; font-size:15px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
   .app-row .info small { color:#888; font-size:12px; }
-  .app-row .del {
-    width:38px; height:38px; padding:0; margin:0;
-    border-radius:10px; background:rgba(239,68,68,0.9);
-    color:#fff; font-size:16px; border:none; cursor:pointer; flex-shrink:0;
-  }
+  .app-row .del { width:38px; height:38px; padding:0; margin:0; border-radius:10px; background:rgba(239,68,68,0.9); color:#fff; font-size:16px; border:none; cursor:pointer; flex-shrink:0; }
 
   .hidden { display:none; }
   .note { font-size:12px; color:#888; margin-top:6px; text-align:center; }
+
+  .theme-grid { display:grid; grid-template-columns:repeat(2,1fr); gap:12px; margin-bottom:15px; }
+  .theme-card {
+    padding:18px; border-radius:14px; cursor:pointer;
+    border:2px solid transparent; transition:0.3s;
+    text-align:center; font-weight:600; font-size:14px;
+  }
+  .theme-card:hover { transform:scale(1.03); }
+  .theme-card.selected { border-color:#fff; box-shadow:0 0 20px rgba(255,255,255,0.4); }
+  .theme-purple-card { background:linear-gradient(135deg,#8b5cf6,#ec4899); }
+  .theme-blue-card { background:linear-gradient(135deg,#3b82f6,#06b6d4); }
+  .theme-orange-card { background:linear-gradient(135deg,#f97316,#eab308); }
+  .theme-green-card { background:linear-gradient(135deg,#10b981,#84cc16); }
 </style>
 </head>
-<body>
+<body class="theme-purple">
 
 <div class="bg"></div>
 <div class="orb orb1"></div>
 <div class="orb orb2"></div>
 
+<div class="notice hidden" id="noticeBar"></div>
+
 <header>
-  <div class="logo">📱 Omex App Store</div>
-  <p>নিচের যেকোনো অ্যাপে ট্যাপ করে সরাসরি ডাউনলোড করুন</p>
+  <div class="logo" id="siteTitle">📱 Omex App Store</div>
+  <p id="siteSubtitle">নিচের যেকোনো অ্যাপে ট্যাপ করে সরাসরি ডাউনলোড করুন</p>
   <div class="search-wrap">
     <input type="text" id="searchInput" placeholder="🔍 অ্যাপ খুঁজুন...">
   </div>
@@ -262,20 +201,17 @@
 
 <div class="container">
   <div class="apps-grid" id="appsGrid">
-    <div class="loading">
-      <div class="spinner"></div>
-      <p>অ্যাপ লোড হচ্ছে...</p>
-    </div>
+    <div class="loading"><div class="spinner"></div><p>অ্যাপ লোড হচ্ছে...</p></div>
   </div>
 </div>
 
 <footer>
-  © 2025 <b>Omex</b> — All Rights Reserved
+  <span id="footerText">© 2025 <b>Omex</b> — All Rights Reserved</span>
   <br>
   <a class="admin-trigger" onclick="openAdmin()">🔐 Admin Panel</a>
 </footer>
 
-<!-- ===== ADMIN MODAL ===== -->
+<!-- Admin Modal -->
 <div class="modal-overlay" id="adminModal">
   <div class="admin-box">
     <button class="close-modal" onclick="closeAdmin()">×</button>
@@ -285,38 +221,87 @@
       <h2>🔐 Admin Login</h2>
       <input type="password" id="pass" placeholder="পাসওয়ার্ড দিন">
       <button class="primary" onclick="doLogin()">লগইন করুন</button>
-      <p class="note">ডিফল্ট পাসওয়ার্ড: <b style="color:#8b5cf6;">omex123</b></p>
     </div>
 
     <!-- Panel -->
     <div id="panel" class="hidden">
       <h2>⚙️ Omex Admin</h2>
 
-      <div style="display:flex; gap:10px; margin-bottom:18px;">
-        <button class="primary btn-red" onclick="logout()">লগআউট</button>
+      <div class="tabs">
+        <button class="active" onclick="switchTab('apps',this)">📤 অ্যাপ</button>
+        <button onclick="switchTab('theme',this)">🎨 থিম</button>
+        <button onclick="switchTab('text',this)">✍️ লেখা</button>
+        <button onclick="switchTab('security',this)">🔑 সিকিউরিটি</button>
       </div>
 
-      <h2 style="font-size:17px; margin-bottom:14px;">📤 নতুন অ্যাপ আপলোড</h2>
+      <!-- Apps Tab -->
+      <div class="tab-content active" id="tab-apps">
+        <label>অ্যাপের নাম *</label>
+        <input id="appName" placeholder="যেমন: Omex Game">
+        <label>বিবরণ</label>
+        <textarea id="appDesc" placeholder="সংক্ষিপ্ত বিবরণ..."></textarea>
+        <label>আইকন (ঐচ্ছিক)</label>
+        <input type="file" id="appIcon" accept="image/*">
+        <label>APK ফাইল *</label>
+        <input type="file" id="appFile" accept=".apk,.zip,.xapk,application/vnd.android.package-archive">
+        <button class="primary" id="uploadBtn" onclick="uploadApp()">🚀 আপলোড করুন</button>
+        <div class="progress" id="progress"><div class="progress-bar" id="progressBar"></div></div>
+        <div class="status" id="status"></div>
 
-      <label>অ্যাপের নাম *</label>
-      <input id="appName" placeholder="যেমন: Omex Game">
+        <h2 style="font-size:16px; margin-top:20px;">📋 আপলোড করা অ্যাপ</h2>
+        <div class="app-list" id="appList">লোড হচ্ছে...</div>
+      </div>
 
-      <label>অ্যাপের বিবরণ</label>
-      <textarea id="appDesc" placeholder="অ্যাপটি সম্পর্কে সংক্ষেপে লিখুন..."></textarea>
+      <!-- Theme Tab -->
+      <div class="tab-content" id="tab-theme">
+        <label>থিম সিলেক্ট করুন</label>
+        <div class="theme-grid">
+          <div class="theme-card theme-purple-card" data-theme="purple" onclick="selectTheme('purple',this)">পার্পল</div>
+          <div class="theme-card theme-blue-card" data-theme="blue" onclick="selectTheme('blue',this)">ব্লু</div>
+          <div class="theme-card theme-orange-card" data-theme="orange" onclick="selectTheme('orange',this)">অরেঞ্জ</div>
+          <div class="theme-card theme-green-card" data-theme="green" onclick="selectTheme('green',this)">গ্রিন</div>
+        </div>
 
-      <label>অ্যাপ আইকন (ঐচ্ছিক)</label>
-      <input type="file" id="appIcon" accept="image/*">
+        <label>ফন্ট সিলেক্ট করুন</label>
+        <select id="fontSelect" onchange="applyFont(this.value)">
+          <option value="'Poppins', sans-serif">Poppins (ডিফল্ট)</option>
+          <option value="'Hind Siliguri', sans-serif">Hind Siliguri</option>
+          <option value="'Noto Sans Bengali', sans-serif">Noto Sans Bengali</option>
+          <option value="'Tiro Bangla', serif">Tiro Bangla</option>
+        </select>
 
-      <label>APK ফাইল *</label>
-      <input type="file" id="appFile" accept=".apk,.zip,.xapk,application/vnd.android.package-archive">
+        <button class="primary" onclick="saveAppearance()">💾 সেভ করুন</button>
+        <div class="status" id="appearanceStatus"></div>
+      </div>
 
-      <button class="primary" id="uploadBtn" onclick="uploadApp()">🚀 আপলোড করুন</button>
+      <!-- Text Tab -->
+      <div class="tab-content" id="tab-text">
+        <label>সাইটের নাম</label>
+        <input id="inputTitle" placeholder="📱 Omex App Store">
+        <label>সাবটাইটেল</label>
+        <textarea id="inputSubtitle" placeholder="নিচের যেকোনো অ্যাপে ট্যাপ করে ডাউনলোড করুন"></textarea>
+        <label>ফুটার লেখা</label>
+        <input id="inputFooter" placeholder="© 2025 Omex — All Rights Reserved">
+        <label>নোটিশ ব্যানার (খালি রাখলে দেখাবে না)</label>
+        <input id="inputNotice" placeholder="যেমন: 🎉 নতুন অ্যাপ এসেছে!">
+        <button class="primary" onclick="saveTexts()">💾 সেভ করুন</button>
+        <div class="status" id="textStatus"></div>
+      </div>
 
-      <div class="progress" id="progress"><div class="progress-bar" id="progressBar"></div></div>
-      <div class="status" id="status"></div>
+      <!-- Security Tab -->
+      <div class="tab-content" id="tab-security">
+        <label>পুরনো পাসওয়ার্ড</label>
+        <input type="password" id="oldPass" placeholder="পুরনো পাসওয়ার্ড">
+        <label>নতুন পাসওয়ার্ড</label>
+        <input type="password" id="newPass" placeholder="নতুন পাসওয়ার্ড (কমপক্ষে ৬ অক্ষর)">
+        <label>নতুন পাসওয়ার্ড আবার</label>
+        <input type="password" id="confirmPass" placeholder="আবার লিখুন">
+        <button class="primary" onclick="changePassword()">🔑 পাসওয়ার্ড পরিবর্তন করুন</button>
+        <div class="status" id="securityStatus"></div>
+        <p class="note">⚠️ পাসওয়ার্ড ভুলে গেলে আর রিসেট করা যাবে না। তাই মনে রাখুন!</p>
+      </div>
 
-      <h2 style="font-size:17px; margin-top:20px; margin-bottom:10px;">📋 আপলোড করা অ্যাপসমূহ</h2>
-      <div class="app-list" id="appList">লোড হচ্ছে...</div>
+      <button class="primary" style="margin-top:20px; background:linear-gradient(135deg,#ef4444,#dc2626);" onclick="logout()">লগআউট</button>
     </div>
   </div>
 </div>
@@ -325,7 +310,8 @@
   const SUPABASE_URL = 'https://axympadcmkqseyijdgan.supabase.co';
   const SUPABASE_KEY = 'sb_publishable_iq6kGHTQokwUAVjOvtpO3A_SuRXr5ZY';
   const BUCKET = 'app';
-  const PASSWORD = 'omex123';
+  const SETTINGS_KEY = 'settings.json';
+  const DEFAULT_PASSWORD = 'omex123';
 
   const HEADERS = {
     'apikey': SUPABASE_KEY,
@@ -334,12 +320,60 @@
 
   let allApps = [];
   let appsMeta = [];
+  let settings = {
+    theme: 'purple',
+    font: "'Poppins', sans-serif",
+    title: '📱 Omex App Store',
+    subtitle: 'নিচের যেকোনো অ্যাপে ট্যাপ করে সরাসরি ডাউনলোড করুন',
+    footer: '© 2025 <b>Omex</b> — All Rights Reserved',
+    notice: '',
+    password: DEFAULT_PASSWORD
+  };
 
   function publicUrl(path) {
     return `${SUPABASE_URL}/storage/v1/object/public/${BUCKET}/${path.split('/').map(encodeURIComponent).join('/')}`;
   }
 
-  // ===== LOAD APPS FOR MAIN SITE =====
+  // ===== LOAD SETTINGS =====
+  async function loadSettings() {
+    try {
+      const res = await fetch(publicUrl(SETTINGS_KEY) + '?t=' + Date.now());
+      if (res.ok) {
+        const s = await res.json();
+        settings = { ...settings, ...s };
+        applySettings();
+      }
+    } catch (e) { console.log('No settings yet, using defaults'); }
+  }
+
+  function applySettings() {
+    document.body.className = 'theme-' + settings.theme;
+    document.documentElement.style.setProperty('--font', settings.font);
+    document.body.style.fontFamily = settings.font;
+
+    document.getElementById('siteTitle').textContent = settings.title;
+    document.getElementById('siteSubtitle').textContent = settings.subtitle;
+    document.getElementById('footerText').innerHTML = settings.footer;
+
+    const noticeBar = document.getElementById('noticeBar');
+    if (settings.notice && settings.notice.trim()) {
+      noticeBar.textContent = settings.notice;
+      noticeBar.classList.remove('hidden');
+    } else {
+      noticeBar.classList.add('hidden');
+    }
+  }
+
+  async function saveSettings() {
+    const res = await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${SETTINGS_KEY}`, {
+      method: 'POST',
+      headers: { ...HEADERS, 'Content-Type': 'application/json', 'x-upsert': 'true' },
+      body: JSON.stringify(settings)
+    });
+    if (!res.ok) throw new Error('সেটিংস সেভ হয়নি (' + res.status + ')');
+  }
+
+  // ===== LOAD APPS =====
   async function loadApps() {
     const grid = document.getElementById('appsGrid');
     try {
@@ -353,8 +387,7 @@
       }
       renderApps(allApps);
     } catch (err) {
-      console.error(err);
-      grid.innerHTML = '<div class="empty">⚠️ অ্যাপ লোড করতে সমস্যা হয়েছে। ইন্টারনেট চেক করুন।</div>';
+      grid.innerHTML = '<div class="empty">⚠️ অ্যাপ লোড করতে সমস্যা। ইন্টারনেট চেক করুন।</div>';
     }
   }
 
@@ -401,9 +434,8 @@
   // ===== ADMIN =====
   function openAdmin() {
     document.getElementById('adminModal').classList.add('show');
-    if (sessionStorage.getItem('omexAuth')) {
-      showPanel();
-    } else {
+    if (sessionStorage.getItem('omexAuth')) showPanel();
+    else {
       document.getElementById('loginBox').classList.remove('hidden');
       document.getElementById('panel').classList.add('hidden');
     }
@@ -414,7 +446,8 @@
   }
 
   function doLogin() {
-    if (document.getElementById('pass').value === PASSWORD) {
+    const val = document.getElementById('pass').value;
+    if (val === settings.password) {
       sessionStorage.setItem('omexAuth', '1');
       showPanel();
     } else {
@@ -433,8 +466,95 @@
     document.getElementById('loginBox').classList.add('hidden');
     document.getElementById('panel').classList.remove('hidden');
     renderList();
+    // Fill current settings
+    document.getElementById('inputTitle').value = settings.title;
+    document.getElementById('inputSubtitle').value = settings.subtitle;
+    document.getElementById('inputFooter').value = settings.footer;
+    document.getElementById('inputNotice').value = settings.notice;
+    document.getElementById('fontSelect').value = settings.font;
+    // Mark selected theme
+    document.querySelectorAll('.theme-card').forEach(c => {
+      c.classList.toggle('selected', c.dataset.theme === settings.theme);
+    });
   }
 
+  function switchTab(name, btn) {
+    document.querySelectorAll('.tabs button').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    document.getElementById('tab-' + name).classList.add('active');
+  }
+
+  // ===== THEME & FONT =====
+  function selectTheme(name, el) {
+    document.querySelectorAll('.theme-card').forEach(c => c.classList.remove('selected'));
+    el.classList.add('selected');
+    settings.theme = name;
+    document.body.className = 'theme-' + name;
+  }
+
+  function applyFont(font) {
+    settings.font = font;
+    document.documentElement.style.setProperty('--font', font);
+    document.body.style.fontFamily = font;
+  }
+
+  async function saveAppearance() {
+    const st = document.getElementById('appearanceStatus');
+    try {
+      st.textContent = '⏳ সেভ হচ্ছে...';
+      await saveSettings();
+      st.textContent = '✅ থিম ও ফন্ট সেভ হয়েছে!';
+      setTimeout(() => st.textContent = '', 2500);
+    } catch (e) {
+      st.textContent = '❌ ' + e.message;
+    }
+  }
+
+  // ===== TEXTS =====
+  async function saveTexts() {
+    const st = document.getElementById('textStatus');
+    settings.title = document.getElementById('inputTitle').value.trim() || '📱 Omex App Store';
+    settings.subtitle = document.getElementById('inputSubtitle').value.trim();
+    settings.footer = document.getElementById('inputFooter').value.trim() || '© 2025 <b>Omex</b> — All Rights Reserved';
+    settings.notice = document.getElementById('inputNotice').value.trim();
+    try {
+      st.textContent = '⏳ সেভ হচ্ছে...';
+      await saveSettings();
+      applySettings();
+      st.textContent = '✅ লেখা সেভ হয়েছে!';
+      setTimeout(() => st.textContent = '', 2500);
+    } catch (e) {
+      st.textContent = '❌ ' + e.message;
+    }
+  }
+
+  // ===== PASSWORD =====
+  async function changePassword() {
+    const st = document.getElementById('securityStatus');
+    const oldP = document.getElementById('oldPass').value;
+    const newP = document.getElementById('newPass').value;
+    const cfmP = document.getElementById('confirmPass').value;
+
+    if (oldP !== settings.password) { st.textContent = '❌ পুরনো পাসওয়ার্ড ভুল!'; return; }
+    if (newP.length < 6) { st.textContent = '❌ নতুন পাসওয়ার্ড কমপক্ষে ৬ অক্ষরের হতে হবে'; return; }
+    if (newP !== cfmP) { st.textContent = '❌ দুইবার লেখা পাসওয়ার্ড মিলছে না'; return; }
+
+    try {
+      st.textContent = '⏳ পরিবর্তন হচ্ছে...';
+      settings.password = newP;
+      await saveSettings();
+      document.getElementById('oldPass').value = '';
+      document.getElementById('newPass').value = '';
+      document.getElementById('confirmPass').value = '';
+      st.textContent = '✅ পাসওয়ার্ড পরিবর্তন হয়েছে!';
+      setTimeout(() => st.textContent = '', 3000);
+    } catch (e) {
+      st.textContent = '❌ ' + e.message;
+    }
+  }
+
+  // ===== UPLOAD =====
   function uploadFileWithProgress(path, file, onProgress) {
     return new Promise((resolve, reject) => {
       const xhr = new XMLHttpRequest();
@@ -463,130 +583,4 @@
       headers: { ...HEADERS, 'Content-Type': 'application/json', 'x-upsert': 'true' },
       body: JSON.stringify(appsMeta)
     });
-    if (!res.ok) throw new Error('তালিকা সেভ হয়নি (' + res.status + ')');
-  }
-
-  async function uploadApp() {
-    const name = document.getElementById('appName').value.trim();
-    const desc = document.getElementById('appDesc').value.trim();
-    const file = document.getElementById('appFile').files[0];
-    const iconFile = document.getElementById('appIcon').files[0];
-
-    if (!name) return alert('অ্যাপের নাম লিখুন');
-    if (!file) return alert('APK ফাইল সিলেক্ট করুন');
-
-    const btn = document.getElementById('uploadBtn');
-    const progress = document.getElementById('progress');
-    const bar = document.getElementById('progressBar');
-    const status = document.getElementById('status');
-
-    btn.disabled = true;
-    btn.textContent = '⏳ আপলোড হচ্ছে...';
-    progress.classList.add('show');
-    status.textContent = '';
-
-    try {
-      let iconUrl = '', iconPath = '';
-      if (iconFile) {
-        status.textContent = '🎨 আইকন আপলোড হচ্ছে...';
-        const ext = iconFile.name.split('.').pop() || 'png';
-        iconPath = `icon_${Date.now()}.${ext}`;
-        iconUrl = await uploadFileWithProgress(iconPath, iconFile, p => bar.style.width = (p * 0.2) + '%');
-      }
-
-      status.textContent = '📦 APK আপলোড হচ্ছে...';
-      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
-      const filePath = `${Date.now()}_${safeName}`;
-      const fileUrl = await uploadFileWithProgress(filePath, file, p => {
-        bar.style.width = (20 + p * 0.75) + '%';
-        status.textContent = `📦 আপলোড হচ্ছে... ${p.toFixed(0)}%`;
-      });
-
-      status.textContent = '💾 তালিকায় যোগ হচ্ছে...';
-      bar.style.width = '98%';
-
-      const newApp = {
-        id: Date.now().toString(),
-        name, desc, iconUrl, iconPath, fileUrl, filePath,
-        size: file.size,
-        date: new Date().toISOString()
-      };
-
-      appsMeta.unshift(newApp);
-      await saveMeta();
-      allApps = [...appsMeta];
-
-      bar.style.width = '100%';
-      status.textContent = '✅ সফলভাবে আপলোড হয়েছে! মেইন সাইটে চলে গেছে।';
-
-      document.getElementById('appName').value = '';
-      document.getElementById('appDesc').value = '';
-      document.getElementById('appFile').value = '';
-      document.getElementById('appIcon').value = '';
-
-      renderApps(allApps);
-      renderList();
-
-      setTimeout(() => {
-        progress.classList.remove('show');
-        bar.style.width = '0%';
-        status.textContent = '';
-      }, 3000);
-
-    } catch (err) {
-      console.error(err);
-      status.textContent = '❌ সমস্যা: ' + err.message;
-    } finally {
-      btn.disabled = false;
-      btn.textContent = '🚀 আপলোড করুন';
-    }
-  }
-
-  function renderList() {
-    const list = document.getElementById('appList');
-    list.innerHTML = '';
-    if (appsMeta.length === 0) {
-      list.innerHTML = '<p style="color:#888;text-align:center;padding:15px;">এখনো কোনো অ্যাপ আপলোড করা হয়নি।</p>';
-      return;
-    }
-    appsMeta.forEach((a, idx) => {
-      const sizeMB = a.size ? (a.size / (1024 * 1024)).toFixed(1) + ' MB' : '';
-      const row = document.createElement('div');
-      row.className = 'app-row';
-      const icon = a.iconUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(a.name || 'App')}&background=8b5cf6&color=fff&size=80&bold=true`;
-      row.innerHTML = `
-        <img src="${icon}" alt="">
-        <div class="info"><b>${a.name}</b><small>${sizeMB}</small></div>
-        <button class="del" onclick="deleteApp(${idx})">🗑️</button>
-      `;
-      list.appendChild(row);
-    });
-  }
-
-  async function deleteApp(index) {
-    const a = appsMeta[index];
-    if (!confirm(`"${a.name}" মুছে ফেলবেন?`)) return;
-    try {
-      const paths = [a.filePath, a.iconPath].filter(Boolean);
-      for (const p of paths) {
-        await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${p.split('/').map(encodeURIComponent).join('/')}`, {
-          method: 'DELETE',
-          headers: HEADERS
-        });
-      }
-      appsMeta.splice(index, 1);
-      await saveMeta();
-      allApps = [...appsMeta];
-      renderApps(allApps);
-      renderList();
-    } catch (err) {
-      alert('মুছতে সমস্যা: ' + err.message);
-    }
-  }
-
-  // ===== INIT =====
-  loadApps();
-</script>
-
-</body>
-</html>
+    if (!res.ok) throw new Error
