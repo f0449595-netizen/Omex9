@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+<<!DOCTYPE html>
 <html lang="bn">
 <head>
 <meta charset="UTF-8">
@@ -583,4 +583,132 @@
       headers: { ...HEADERS, 'Content-Type': 'application/json', 'x-upsert': 'true' },
       body: JSON.stringify(appsMeta)
     });
-    if (!res.ok) throw new Error
+    if (!res.ok) throw new Error('তালিকা সেভ হয়নি (' + res.status + ')');
+  }
+
+  async function uploadApp() {
+    const name = document.getElementById('appName').value.trim();
+    const desc = document.getElementById('appDesc').value.trim();
+    const file = document.getElementById('appFile').files[0];
+    const iconFile = document.getElementById('appIcon').files[0];
+
+    if (!name) return alert('অ্যাপের নাম লিখুন');
+    if (!file) return alert('APK ফাইল সিলেক্ট করুন');
+
+    const btn = document.getElementById('uploadBtn');
+    const progress = document.getElementById('progress');
+    const bar = document.getElementById('progressBar');
+    const status = document.getElementById('status');
+
+    btn.disabled = true;
+    btn.textContent = '⏳ আপলোড হচ্ছে...';
+    progress.classList.add('show');
+    status.textContent = '';
+
+    try {
+      let iconUrl = '', iconPath = '';
+      if (iconFile) {
+        status.textContent = '🎨 আইকন আপলোড হচ্ছে...';
+        const ext = iconFile.name.split('.').pop() || 'png';
+        iconPath = `icon_${Date.now()}.${ext}`;
+        iconUrl = await uploadFileWithProgress(iconPath, iconFile, p => bar.style.width = (p * 0.2) + '%');
+      }
+
+      status.textContent = '📦 APK আপলোড হচ্ছে...';
+      const safeName = file.name.replace(/[^a-zA-Z0-9._-]/g, '_');
+      const filePath = `${Date.now()}_${safeName}`;
+      const fileUrl = await uploadFileWithProgress(filePath, file, p => {
+        bar.style.width = (20 + p * 0.75) + '%';
+        status.textContent = `📦 আপলোড হচ্ছে... ${p.toFixed(0)}%`;
+      });
+
+      status.textContent = '💾 তালিকায় যোগ হচ্ছে...';
+      bar.style.width = '98%';
+
+      const newApp = {
+        id: Date.now().toString(),
+        name, desc, iconUrl, iconPath, fileUrl, filePath,
+        size: file.size,
+        date: new Date().toISOString()
+      };
+
+      appsMeta.unshift(newApp);
+      await saveMeta();
+      allApps = [...appsMeta];
+
+      bar.style.width = '100%';
+      status.textContent = '✅ সফলভাবে আপলোড হয়েছে!';
+
+      document.getElementById('appName').value = '';
+      document.getElementById('appDesc').value = '';
+      document.getElementById('appFile').value = '';
+      document.getElementById('appIcon').value = '';
+
+      renderApps(allApps);
+      renderList();
+
+      setTimeout(() => {
+        progress.classList.remove('show');
+        bar.style.width = '0%';
+        status.textContent = '';
+      }, 3000);
+
+    } catch (err) {
+      status.textContent = '❌ সমস্যা: ' + err.message;
+    } finally {
+      btn.disabled = false;
+      btn.textContent = '🚀 আপলোড করুন';
+    }
+  }
+
+  function renderList() {
+    const list = document.getElementById('appList');
+    list.innerHTML = '';
+    if (appsMeta.length === 0) {
+      list.innerHTML = '<p style="color:#888;text-align:center;padding:15px;">কোনো অ্যাপ নেই</p>';
+      return;
+    }
+    appsMeta.forEach((a, idx) => {
+      const sizeMB = a.size ? (a.size / (1024 * 1024)).toFixed(1) + ' MB' : '';
+      const row = document.createElement('div');
+      row.className = 'app-row';
+      const icon = a.iconUrl || `https://ui-avatars.com/api/?name=${encodeURIComponent(a.name || 'App')}&background=8b5cf6&color=fff&size=80&bold=true`;
+      row.innerHTML = `
+        <img src="${icon}" alt="">
+        <div class="info"><b>${a.name}</b><small>${sizeMB}</small></div>
+        <button class="del" onclick="deleteApp(${idx})">🗑️</button>
+      `;
+      list.appendChild(row);
+    });
+  }
+
+  async function deleteApp(index) {
+    const a = appsMeta[index];
+    if (!confirm(`"${a.name}" মুছে ফেলবেন?`)) return;
+    try {
+      const paths = [a.filePath, a.iconPath].filter(Boolean);
+      for (const p of paths) {
+        await fetch(`${SUPABASE_URL}/storage/v1/object/${BUCKET}/${p.split('/').map(encodeURIComponent).join('/')}`, {
+          method: 'DELETE',
+          headers: HEADERS
+        });
+      }
+      appsMeta.splice(index, 1);
+      await saveMeta();
+      allApps = [...appsMeta];
+      renderApps(allApps);
+      renderList();
+    } catch (err) {
+      alert('মুছতে সমস্যা: ' + err.message);
+    }
+  }
+
+  // ===== INIT =====
+  (async () => {
+    await loadSettings();
+    await loadApps();
+  })();
+</script>
+
+</body>
+</html>
